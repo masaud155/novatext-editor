@@ -1,0 +1,11 @@
+export { NovaTextEditor } from "./editor/NovaTextEditor";
+export type { NovaTextEditorHandle, NovaTextEditorProps, NovaOutputFormat, SlashCommandItem, NovaEditorStats } from "./types/editor.types";
+export type { NovaTextPlugin, NovaKeyboardShortcut, NovaExportContext } from "./types/plugin.types";
+export type { NovaToolbarItem, ToolbarMode } from "./types/toolbar.types";
+export type { ThemeName, ThemeTokens } from "./themes/themeTokens";
+export { createEditorExtensions } from "./extensions/createEditorExtensions";
+export { CalloutExtension } from "./extensions/calloutExtension";
+export { ResizableImageExtension } from "./extensions/resizableImageExtension";
+export { exportToHTML, exportToJSON, exportToMarkdown, exportToText, copyEditorOutput, downloadEditorOutput } from "./utils/exportUtils";
+export { htmlToMarkdown } from "./utils/markdownUtils";
+export { isValidUrl } from "./utils/htmlUtils";
