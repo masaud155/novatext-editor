@@ -35,16 +35,18 @@ import { TableControls } from "../controls/TableControls";
 import { ToolbarButton } from "./ToolbarButton";
 import { ToolbarGroup } from "./ToolbarGroup";
 import type { NovaTextEditorProps } from "../types/editor.types";
-import type { ToolbarMode } from "../types/toolbar.types";
+import type { NovaToolbarItem, ToolbarMode } from "../types/toolbar.types";
 
 interface ToolbarProps {
   editor: Editor | null;
   mode: ToolbarMode | false;
+  density?: NovaTextEditorProps["toolbarDensity"];
+  customItems?: NovaToolbarItem[];
   onSave?: NovaTextEditorProps["onSave"];
   onImageUpload?: NovaTextEditorProps["onImageUpload"];
 }
 
-export function Toolbar({ editor, mode, onSave, onImageUpload }: ToolbarProps) {
+export function Toolbar({ editor, mode, density = "comfortable", customItems = [], onSave, onImageUpload }: ToolbarProps) {
   if (!editor || mode === false || mode === "none") return null;
   const minimal = mode === "minimal";
   const ribbon = mode === "ribbon";
@@ -53,7 +55,7 @@ export function Toolbar({ editor, mode, onSave, onImageUpload }: ToolbarProps) {
   const save = () => onSave?.({ editor, html: editor.getHTML(), json: editor.getJSON(), text: editor.getText(), markdown: "" });
 
   return (
-    <div className={`nt-toolbar nt-toolbar-${mode}`} aria-label="Editor toolbar">
+    <div className={`nt-toolbar nt-toolbar-${mode} nt-toolbar-density-${density}`} aria-label="Editor toolbar">
       <ToolbarGroup>
         <ToolbarButton icon={<Undo2 size={16} />} label="Undo" onClick={() => run(() => editor.chain().focus().undo().run())} />
         <ToolbarButton icon={<Redo2 size={16} />} label="Redo" onClick={() => run(() => editor.chain().focus().redo().run())} />
@@ -113,6 +115,13 @@ export function Toolbar({ editor, mode, onSave, onImageUpload }: ToolbarProps) {
             <Table size={14} /> Callout
           </button>
         </div>
+      ) : null}
+      {customItems.length ? (
+        <ToolbarGroup>
+          {customItems.map((item) => (
+            <ToolbarButton key={item.id} icon={item.icon} label={item.label} active={item.isActive?.(editor)} disabled={item.isDisabled?.(editor)} onClick={() => item.run(editor)} />
+          ))}
+        </ToolbarGroup>
       ) : null}
     </div>
   );

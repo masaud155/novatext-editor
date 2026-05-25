@@ -4,6 +4,8 @@ import type { NovaToolbarItem, ToolbarMode } from "./toolbar.types";
 import type { ThemeName, ThemeTokens } from "../themes/themeTokens";
 
 export type NovaOutputFormat = "html" | "json" | "markdown" | "text";
+export type NovaCanvasMode = "clean" | "document" | "medium" | "notion" | "cms" | "compact";
+export type NovaToolbarDensity = "comfortable" | "compact" | "minimal";
 
 export interface NovaTextEditorHandle {
   editor: Editor | null;
@@ -15,6 +17,9 @@ export interface NovaTextEditorHandle {
   clearContent: () => void;
   focus: () => void;
   blur: () => void;
+  insertContent: (content: string | JSONContent) => void;
+  insertTemplate: (template: { content: string }) => void;
+  exportContent: (format?: NovaOutputFormat) => string | JSONContent | null;
 }
 
 export interface SlashCommandItem {
@@ -23,6 +28,7 @@ export interface SlashCommandItem {
   description: string;
   icon?: React.ReactNode;
   keywords?: string[];
+  category?: string;
   run: (editor: Editor) => void;
 }
 
@@ -54,13 +60,18 @@ export interface NovaTextEditorProps {
   accentColor?: string;
   themeTokens?: Partial<ThemeTokens>;
   toolbar?: ToolbarMode | false;
+  toolbarMode?: ToolbarMode | false;
+  toolbarDensity?: NovaToolbarDensity;
+  canvasMode?: NovaCanvasMode;
   bubbleToolbar?: boolean;
   floatingToolbar?: boolean;
   slashCommands?: boolean;
+  commandPalette?: boolean;
   statusBar?: boolean;
   outputFormat?: NovaOutputFormat;
   extensions?: Extension[];
   plugins?: NovaTextPlugin[];
+  templates?: Array<{ id: string; title: string; content: string }>;
   customToolbarItems?: NovaToolbarItem[];
   customSlashCommands?: SlashCommandItem[];
   customBlocks?: SlashCommandItem[];

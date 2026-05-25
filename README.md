@@ -1,22 +1,21 @@
 # NovaText Editor
 
-NovaText Editor is a package-ready React rich text editor built on Tiptap/ProseMirror. It is designed as a modern alternative to React Quill with polished UI, toolbar modes, themes, slash commands, exports, and a reusable package architecture.
+Premium, package-ready React rich text editor built on Tiptap. NovaText is designed as a modern alternative to React Quill: polished by default, customizable for product teams, and structured for future npm publishing as `@novatext/react-editor`.
 
-Future package name: `@novatext/react-editor`
+![NovaText demo screenshot placeholder](./docs/demo-screenshot-placeholder.png)
 
-## Features
+## Highlights
 
-- React + Vite demo app with TypeScript library code
-- Tiptap engine with headings, lists, tasks, links, images, tables, code, callouts, alignment, underline, color, highlight, superscript, and subscript
-- Toolbar modes: `classic`, `ribbon`, `minimal`, `floating`, and `none`
-- Bubble toolbar, floating insert toolbar, contextual controls, and Notion-style slash menu
-- Google Docs-style color picker popovers
-- Output formats: HTML, JSON, Markdown, and plain text
-- Imperative ref API: `getHTML`, `getJSON`, `getMarkdown`, `getText`, `setContent`, `clearContent`, `focus`, `blur`
-- Theme tokens with built-in `light`, `dark`, `system`, `minimal`, `glass`, `docs`, and `notion` themes
-- Export utilities for HTML, Markdown, JSON, and text
-- Plugin interface for extensions, toolbar items, slash commands, export handlers, and keyboard shortcuts
-- Next.js compatible when used through a client-only wrapper
+- Premium React editor UI with classic, ribbon, minimal, floating, and headless toolbar modes
+- Canvas modes for clean writing, document pages, Medium-style articles, Notion-style blocks, CMS layouts, and compact admin surfaces
+- Tiptap/ProseMirror engine with headings, lists, tasks, links, images, tables, code, blockquotes, callouts, color, highlight, alignment, superscript, and subscript
+- Notion-style slash commands and global Cmd/Ctrl+K command palette
+- Bubble toolbar, floating insert menu, contextual controls, status bar, shortcut dialog, and Google Docs-style color picker popovers
+- Advanced template system with writing, business, developer, marketing, education, and team templates
+- Export utilities for HTML, Markdown, JSON, text, downloads, clipboard, and print
+- Built-in themes: light, dark, system, minimal, docs, notion, medium, glass, editorial, and compact
+- Next.js friendly through client-only dynamic import
+- Package-ready structure with ESM, CJS, type declarations, and CSS output
 
 ## Installation
 
@@ -25,6 +24,7 @@ npm install @novatext/react-editor
 ```
 
 ```tsx
+import { useState } from "react";
 import { NovaTextEditor } from "@novatext/react-editor";
 import "@novatext/react-editor/styles.css";
 
@@ -36,15 +36,16 @@ export function App() {
       value={content}
       onChange={setContent}
       placeholder="Start writing..."
-      theme="light"
-      toolbar="classic"
+      toolbarMode="classic"
+      canvasMode="document"
+      theme="docs"
       outputFormat="html"
     />
   );
 }
 ```
 
-## Next.js Usage
+## Next.js
 
 ```tsx
 "use client";
@@ -64,33 +65,35 @@ export default function Page() {
 }
 ```
 
-## Props API
-
-Key props include `value`, `defaultValue`, `onChange`, `onUpdate`, `onSave`, `placeholder`, `readOnly`, `disabled`, `autoFocus`, `minHeight`, `maxHeight`, `height`, `className`, `editorClassName`, `contentClassName`, `theme`, `accentColor`, `themeTokens`, `toolbar`, `bubbleToolbar`, `floatingToolbar`, `slashCommands`, `statusBar`, `outputFormat`, `extensions`, `plugins`, `customToolbarItems`, `customSlashCommands`, `customBlocks`, `uploadImage`, `onImageUpload`, `onExport`, `onError`, and `debounceMs`.
-
 ## Toolbar Modes
 
 ```tsx
-<NovaTextEditor toolbar="classic" />
-<NovaTextEditor toolbar="ribbon" />
-<NovaTextEditor toolbar="minimal" />
+<NovaTextEditor toolbarMode="classic" />
+<NovaTextEditor toolbarMode="ribbon" />
+<NovaTextEditor toolbarMode="minimal" />
 <NovaTextEditor toolbar={false} />
 ```
 
-## Theme Example
+## Canvas Modes
 
 ```tsx
-<NovaTextEditor
-  theme="light"
-  themeTokens={{
-    accent: "#0891b2",
-    radius: "12px",
-    fontFamily: "Inter"
-  }}
-/>
+<NovaTextEditor canvasMode="clean" />
+<NovaTextEditor canvasMode="document" />
+<NovaTextEditor canvasMode="medium" theme="medium" />
+<NovaTextEditor canvasMode="notion" theme="notion" />
+<NovaTextEditor canvasMode="cms" />
+<NovaTextEditor canvasMode="compact" theme="compact" />
 ```
 
-## Export Utilities
+## Templates
+
+```tsx
+import { defaultTemplates } from "@novatext/react-editor";
+
+editorRef.current?.insertTemplate(defaultTemplates[0]);
+```
+
+## Exports
 
 ```tsx
 import { exportToHTML, exportToMarkdown, exportToText } from "@novatext/react-editor";
@@ -100,37 +103,71 @@ const markdown = exportToMarkdown(editor);
 const text = exportToText(editor);
 ```
 
+## Theme Tokens
+
+```tsx
+<NovaTextEditor
+  theme="docs"
+  themeTokens={{
+    accent: "#2563eb",
+    radius: "14px",
+    fontFamily: "Inter",
+    headingFont: "Georgia"
+  }}
+/>
+```
+
 ## Image Upload
 
 ```tsx
 <NovaTextEditor
   onImageUpload={async (file) => {
-    const url = await uploadToServer(file);
+    const url = await uploadImage(file);
     return url;
   }}
 />
 ```
 
+## Props API
+
+Core props include `value`, `defaultValue`, `onChange`, `onUpdate`, `onSave`, `placeholder`, `readOnly`, `disabled`, `autoFocus`, `minHeight`, `maxHeight`, `height`, `theme`, `themeTokens`, `accentColor`, `toolbar`, `toolbarMode`, `toolbarDensity`, `canvasMode`, `bubbleToolbar`, `floatingToolbar`, `slashCommands`, `commandPalette`, `statusBar`, `outputFormat`, `extensions`, `plugins`, `templates`, `customToolbarItems`, `customSlashCommands`, `customBlocks`, `uploadImage`, `onImageUpload`, `onExport`, `onError`, and `debounceMs`.
+
+## Ref Methods
+
+```tsx
+editorRef.current?.getHTML();
+editorRef.current?.getJSON();
+editorRef.current?.getMarkdown();
+editorRef.current?.getText();
+editorRef.current?.setContent("<p>Hello</p>");
+editorRef.current?.insertContent("<p>Inserted</p>");
+editorRef.current?.insertTemplate(defaultTemplates[0]);
+editorRef.current?.exportContent("markdown");
+editorRef.current?.clearContent();
+editorRef.current?.focus();
+editorRef.current?.blur();
+```
+
 ## Plugin System
 
 ```tsx
-const myPlugin = {
+const plugin = {
   name: "custom-callout",
+  extensions: [],
   toolbarItems: [],
   slashCommands: [],
-  extensions: [],
   exportHandlers: {}
 };
 
-<NovaTextEditor plugins={[myPlugin]} />;
+<NovaTextEditor plugins={[plugin]} />;
 ```
 
 ## Folder Structure
 
 ```txt
 src/
-  demo/       Demo app, localStorage, docs, templates
-  package/    Reusable editor library
+  package/    Reusable editor library, types, themes, commands, templates, utilities
+  demo/       Demo-only app pages, settings, localStorage, examples, custom templates
   components/ Shared demo UI primitives
 ```
 
@@ -143,17 +180,23 @@ npm run typecheck
 npm run build
 ```
 
-## Build Package
+## Package Build
 
-The package build uses `tsup` and emits ESM, CJS, type declarations, sourcemaps, and `dist/styles.css`.
+The package build uses `tsup` and emits:
+
+- `dist/index.js`
+- `dist/index.cjs`
+- `dist/index.d.ts`
+- `dist/styles.css`
 
 ## Roadmap
 
-- Deeper contextual controls for image resize handles and captions
-- First-class command palette
-- Collaborative editing adapter
-- More export adapters
-- More formal accessibility test suite
+- Drag handles and block movement persistence
+- Dedicated image resize handles and captions
+- Table caption/style preset commands
+- Collaboration adapter
+- DOCX/PDF export adapters
+- Formal accessibility and Playwright coverage
 
 ## License
 

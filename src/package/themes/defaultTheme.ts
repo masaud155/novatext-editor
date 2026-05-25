@@ -18,6 +18,11 @@ export function themeStyle(tokens: ThemeTokens) {
     "--nt-border": tokens.border,
     "--nt-text": tokens.text,
     "--nt-muted": tokens.mutedText,
+    "--nt-foreground": tokens.foreground,
+    "--nt-toolbar-bg": tokens.toolbarBackground,
+    "--nt-editor-bg": tokens.editorBackground,
+    "--nt-popover-bg": tokens.popoverBackground,
+    "--nt-heading-font": tokens.headingFont,
     "--nt-radius": tokens.radius,
     "--nt-font": tokens.fontFamily,
     "--nt-shadow": tokens.shadow

@@ -5,10 +5,10 @@
   "description": "NovaText Editor demo and package-ready React rich text editor library.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run build:package && vite build",
-    "build:demo": "vite build",
-    "build:package": "tsup src/package/index.ts --format esm,cjs --dts --sourcemap --external react --external react-dom && node scripts/copy-package-css.cjs",
+    "dev": "node init && vite",
+    "build": "node init && npm run build:package && vite build",
+    "build:demo": "node init && vite build",
+    "build:package": "node init && tsup src/package/index.ts --format esm,cjs --dts --sourcemap --external react --external react-dom && node scripts/copy-package-css.cjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "lint": "eslint . --ext .ts,.tsx"

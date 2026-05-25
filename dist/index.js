@@ -1,6 +1,6 @@
 // src/package/editor/NovaTextEditor.tsx
-import { forwardRef, useImperativeHandle, useMemo as useMemo3 } from "react";
-import { clsx as clsx4 } from "clsx";
+import { forwardRef, useImperativeHandle, useMemo as useMemo4 } from "react";
+import { clsx as clsx5 } from "clsx";
 
 // src/package/editor/EditorProvider.tsx
 import { createContext, useContext } from "react";
@@ -17,12 +17,31 @@ function EditorShell({ children, className, style }) {
   return /* @__PURE__ */ jsx2("section", { className: clsx("nt-editor-shell", className), style, children });
 }
 
+// src/package/editor/EditorCanvas.tsx
+import { clsx as clsx3 } from "clsx";
+
 // src/package/editor/EditorViewport.tsx
 import { EditorContent } from "@tiptap/react";
 import { clsx as clsx2 } from "clsx";
 import { jsx as jsx3 } from "react/jsx-runtime";
 function EditorViewport({ editor, className }) {
   return /* @__PURE__ */ jsx3("div", { className: clsx2("nt-viewport", className), children: /* @__PURE__ */ jsx3(EditorContent, { editor }) });
+}
+
+// src/package/editor/EditorCanvas.tsx
+import { jsx as jsx4, jsxs } from "react/jsx-runtime";
+function EditorCanvas({ editor, mode = "document", title = "Untitled draft", className }) {
+  return /* @__PURE__ */ jsxs("div", { className: clsx3("nt-canvas", `nt-canvas-${mode}`, className), children: [
+    mode === "cms" ? /* @__PURE__ */ jsxs("div", { className: "nt-cms-meta", "aria-label": "CMS metadata preview", children: [
+      /* @__PURE__ */ jsx4("input", { placeholder: "Post title", defaultValue: title }),
+      /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsx4("input", { placeholder: "SEO title" }),
+        /* @__PURE__ */ jsx4("input", { placeholder: "Tags" })
+      ] })
+    ] }) : null,
+    mode === "medium" ? /* @__PURE__ */ jsx4("div", { className: "nt-medium-title", children: title }) : null,
+    /* @__PURE__ */ jsx4(EditorViewport, { editor })
+  ] });
 }
 
 // src/package/toolbars/Toolbar.tsx
@@ -61,14 +80,14 @@ import { Check, Palette, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // src/package/toolbars/ToolbarButton.tsx
-import { clsx as clsx3 } from "clsx";
-import { jsx as jsx4 } from "react/jsx-runtime";
+import { clsx as clsx4 } from "clsx";
+import { jsx as jsx5 } from "react/jsx-runtime";
 function ToolbarButton({ icon, label, active, className, ...props }) {
-  return /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsx5(
     "button",
     {
       type: "button",
-      className: clsx3("nt-toolbar-button", active && "is-active", className),
+      className: clsx4("nt-toolbar-button", active && "is-active", className),
       "aria-label": label,
       title: label,
       "aria-pressed": active,
@@ -79,11 +98,18 @@ function ToolbarButton({ icon, label, active, className, ...props }) {
 }
 
 // src/package/controls/ColorPicker.tsx
-import { jsx as jsx5, jsxs } from "react/jsx-runtime";
-var COLORS = ["#111827", "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#2563eb", "#7c3aed", "#db2777", "#f8fafc"];
+import { jsx as jsx6, jsxs as jsxs2 } from "react/jsx-runtime";
+var COLOR_GROUPS = [
+  { label: "Neutral", colors: ["#111827", "#374151", "#6b7280", "#d1d5db", "#f8fafc"] },
+  { label: "Bright", colors: ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#2563eb", "#7c3aed", "#db2777"] },
+  { label: "Soft", colors: ["#fee2e2", "#ffedd5", "#fef3c7", "#dcfce7", "#cffafe", "#dbeafe", "#ede9fe", "#fce7f3"] },
+  { label: "Dark", colors: ["#7f1d1d", "#7c2d12", "#713f12", "#14532d", "#164e63", "#1e3a8a", "#4c1d95", "#831843"] }
+];
+var BRAND_COLORS = ["#2563eb", "#0891b2", "#0f766e", "#be123c"];
 function ColorPicker({ label, value, onChange }) {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(value ?? "#2563eb");
+  const [recent, setRecent] = useState([]);
   const popoverRef = useRef(null);
   useEffect(() => {
     if (!open) return;
@@ -98,29 +124,36 @@ function ColorPicker({ label, value, onChange }) {
       document.removeEventListener("keydown", handle);
     };
   }, [open]);
-  return /* @__PURE__ */ jsxs("div", { className: "nt-popover-wrap", ref: popoverRef, children: [
-    /* @__PURE__ */ jsx5(ToolbarButton, { icon: /* @__PURE__ */ jsx5(Palette, { size: 16 }), label, active: open, onClick: () => setOpen((next) => !next) }),
-    /* @__PURE__ */ jsx5(AnimatePresence, { children: open && /* @__PURE__ */ jsxs(motion.div, { className: "nt-color-popover", initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 6 }, children: [
-      /* @__PURE__ */ jsxs("div", { className: "nt-popover-title", children: [
-        /* @__PURE__ */ jsx5("span", { children: label }),
-        /* @__PURE__ */ jsx5("button", { type: "button", "aria-label": "Close color picker", onClick: () => setOpen(false), children: /* @__PURE__ */ jsx5(X, { size: 14 }) })
+  return /* @__PURE__ */ jsxs2("div", { className: "nt-popover-wrap", ref: popoverRef, children: [
+    /* @__PURE__ */ jsx6(ToolbarButton, { icon: /* @__PURE__ */ jsx6(Palette, { size: 16 }), label, active: open, onClick: () => setOpen((next) => !next) }),
+    /* @__PURE__ */ jsx6(AnimatePresence, { children: open && /* @__PURE__ */ jsxs2(motion.div, { className: "nt-color-popover", initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 6 }, children: [
+      /* @__PURE__ */ jsxs2("div", { className: "nt-popover-title", children: [
+        /* @__PURE__ */ jsx6("span", { children: label }),
+        /* @__PURE__ */ jsx6("i", { style: { background: value ?? "transparent" }, "aria-label": "Current color" }),
+        /* @__PURE__ */ jsx6("button", { type: "button", "aria-label": "Close color picker", onClick: () => setOpen(false), children: /* @__PURE__ */ jsx6(X, { size: 14 }) })
       ] }),
-      /* @__PURE__ */ jsx5("button", { className: "nt-color-none", type: "button", onClick: () => onChange(void 0), children: "None" }),
-      /* @__PURE__ */ jsx5("div", { className: "nt-color-grid", children: COLORS.map((color) => /* @__PURE__ */ jsx5(
-        "button",
-        {
-          type: "button",
-          className: "nt-color-swatch",
-          style: { background: color },
-          "aria-label": `Use ${color}`,
-          onClick: () => onChange(color),
-          children: value === color ? /* @__PURE__ */ jsx5(Check, { size: 13 }) : null
-        },
-        color
-      )) }),
-      /* @__PURE__ */ jsxs("label", { className: "nt-color-custom", children: [
+      /* @__PURE__ */ jsx6("button", { className: "nt-color-none", type: "button", onClick: () => onChange(void 0), children: "None" }),
+      [{ label: "Brand", colors: BRAND_COLORS }, ...recent.length ? [{ label: "Recent", colors: recent }] : [], ...COLOR_GROUPS].map((group) => /* @__PURE__ */ jsxs2("div", { className: "nt-color-section", children: [
+        /* @__PURE__ */ jsx6("strong", { children: group.label }),
+        /* @__PURE__ */ jsx6("div", { className: "nt-color-grid", children: group.colors.map((color) => /* @__PURE__ */ jsx6(
+          "button",
+          {
+            type: "button",
+            className: "nt-color-swatch",
+            style: { background: color },
+            "aria-label": `Use ${color}`,
+            onClick: () => {
+              setRecent((items) => [color, ...items.filter((item) => item !== color)].slice(0, 6));
+              onChange(color);
+            },
+            children: value === color ? /* @__PURE__ */ jsx6(Check, { size: 13 }) : null
+          },
+          `${group.label}-${color}`
+        )) })
+      ] }, group.label)),
+      /* @__PURE__ */ jsxs2("label", { className: "nt-color-custom", children: [
         "Custom",
-        /* @__PURE__ */ jsx5(
+        /* @__PURE__ */ jsx6(
           "input",
           {
             type: "color",
@@ -268,19 +301,19 @@ function downloadEditorOutput(editor, format) {
 }
 
 // src/package/controls/ExportMenu.tsx
-import { jsx as jsx6, jsxs as jsxs2 } from "react/jsx-runtime";
+import { jsx as jsx7, jsxs as jsxs3 } from "react/jsx-runtime";
 function ExportMenu({ editor }) {
   if (!editor) return null;
-  return /* @__PURE__ */ jsxs2("div", { className: "nt-export-menu", "aria-label": "Export tools", children: [
-    /* @__PURE__ */ jsx6("button", { type: "button", onClick: () => copyEditorOutput(editor, "html"), children: "Copy HTML" }),
-    /* @__PURE__ */ jsx6("button", { type: "button", onClick: () => copyEditorOutput(editor, "markdown"), children: "Copy MD" }),
-    /* @__PURE__ */ jsx6("button", { type: "button", onClick: () => copyEditorOutput(editor, "text"), children: "Copy Text" }),
-    /* @__PURE__ */ jsxs2("button", { type: "button", "aria-label": "Download markdown", onClick: () => downloadEditorOutput(editor, "markdown"), children: [
-      /* @__PURE__ */ jsx6(Download, { size: 14 }),
+  return /* @__PURE__ */ jsxs3("div", { className: "nt-export-menu", "aria-label": "Export tools", children: [
+    /* @__PURE__ */ jsx7("button", { type: "button", onClick: () => copyEditorOutput(editor, "html"), children: "Copy HTML" }),
+    /* @__PURE__ */ jsx7("button", { type: "button", onClick: () => copyEditorOutput(editor, "markdown"), children: "Copy MD" }),
+    /* @__PURE__ */ jsx7("button", { type: "button", onClick: () => copyEditorOutput(editor, "text"), children: "Copy Text" }),
+    /* @__PURE__ */ jsxs3("button", { type: "button", "aria-label": "Download markdown", onClick: () => downloadEditorOutput(editor, "markdown"), children: [
+      /* @__PURE__ */ jsx7(Download, { size: 14 }),
       " .md"
     ] }),
-    /* @__PURE__ */ jsxs2("button", { type: "button", "aria-label": "Print", onClick: () => typeof window !== "undefined" && window.print(), children: [
-      /* @__PURE__ */ jsx6(Printer, { size: 14 }),
+    /* @__PURE__ */ jsxs3("button", { type: "button", "aria-label": "Print", onClick: () => typeof window !== "undefined" && window.print(), children: [
+      /* @__PURE__ */ jsx7(Printer, { size: 14 }),
       " Print"
     ] })
   ] });
@@ -289,7 +322,7 @@ function ExportMenu({ editor }) {
 // src/package/controls/ImageDialog.tsx
 import { useRef as useRef2, useState as useState2 } from "react";
 import { ImagePlus, Upload } from "lucide-react";
-import { Fragment, jsx as jsx7, jsxs as jsxs3 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx8, jsxs as jsxs4 } from "react/jsx-runtime";
 function ImageDialog({ editor, onImageUpload }) {
   const [url, setUrl] = useState2("");
   const [alt, setAlt] = useState2("");
@@ -309,23 +342,23 @@ function ImageDialog({ editor, onImageUpload }) {
       setError("Image upload failed.");
     }
   };
-  return /* @__PURE__ */ jsxs3("div", { className: "nt-inline-form nt-image-form", children: [
-    /* @__PURE__ */ jsx7(ImagePlus, { size: 15 }),
-    /* @__PURE__ */ jsx7("input", { value: url, onChange: (event) => setUrl(event.target.value), placeholder: "Image URL", "aria-label": "Image URL" }),
-    /* @__PURE__ */ jsx7("input", { value: alt, onChange: (event) => setAlt(event.target.value), placeholder: "Alt text", "aria-label": "Image alt text" }),
-    /* @__PURE__ */ jsx7("button", { type: "button", onClick: () => insert(url), children: "Insert" }),
-    onImageUpload ? /* @__PURE__ */ jsxs3(Fragment, { children: [
-      /* @__PURE__ */ jsx7("input", { ref: inputRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => upload(event.target.files?.[0]) }),
-      /* @__PURE__ */ jsx7("button", { type: "button", "aria-label": "Upload image", onClick: () => inputRef.current?.click(), children: /* @__PURE__ */ jsx7(Upload, { size: 14 }) })
+  return /* @__PURE__ */ jsxs4("div", { className: "nt-inline-form nt-image-form", children: [
+    /* @__PURE__ */ jsx8(ImagePlus, { size: 15 }),
+    /* @__PURE__ */ jsx8("input", { value: url, onChange: (event) => setUrl(event.target.value), placeholder: "Image URL", "aria-label": "Image URL" }),
+    /* @__PURE__ */ jsx8("input", { value: alt, onChange: (event) => setAlt(event.target.value), placeholder: "Alt text", "aria-label": "Image alt text" }),
+    /* @__PURE__ */ jsx8("button", { type: "button", onClick: () => insert(url), children: "Insert" }),
+    onImageUpload ? /* @__PURE__ */ jsxs4(Fragment, { children: [
+      /* @__PURE__ */ jsx8("input", { ref: inputRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => upload(event.target.files?.[0]) }),
+      /* @__PURE__ */ jsx8("button", { type: "button", "aria-label": "Upload image", onClick: () => inputRef.current?.click(), children: /* @__PURE__ */ jsx8(Upload, { size: 14 }) })
     ] }) : null,
-    error ? /* @__PURE__ */ jsx7("span", { className: "nt-form-error", children: error }) : null
+    error ? /* @__PURE__ */ jsx8("span", { className: "nt-form-error", children: error }) : null
   ] });
 }
 
 // src/package/controls/LinkDialog.tsx
 import { useState as useState3 } from "react";
 import { Link2, Unlink } from "lucide-react";
-import { jsx as jsx8, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx9, jsxs as jsxs5 } from "react/jsx-runtime";
 function LinkDialog({ editor }) {
   const [url, setUrl] = useState3("");
   const [error, setError] = useState3("");
@@ -338,140 +371,141 @@ function LinkDialog({ editor }) {
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
     setError("");
   };
-  return /* @__PURE__ */ jsxs4("div", { className: "nt-inline-form", children: [
-    /* @__PURE__ */ jsx8(Link2, { size: 15 }),
-    /* @__PURE__ */ jsx8("input", { value: url, onChange: (event) => setUrl(event.target.value), placeholder: "https://example.com", "aria-label": "Link URL" }),
-    /* @__PURE__ */ jsx8("button", { type: "button", onClick: apply, children: "Apply" }),
-    /* @__PURE__ */ jsx8("button", { type: "button", "aria-label": "Remove link", onClick: () => editor?.chain().focus().unsetLink().run(), children: /* @__PURE__ */ jsx8(Unlink, { size: 14 }) }),
-    error ? /* @__PURE__ */ jsx8("span", { className: "nt-form-error", children: error }) : null
+  return /* @__PURE__ */ jsxs5("div", { className: "nt-inline-form", children: [
+    /* @__PURE__ */ jsx9(Link2, { size: 15 }),
+    /* @__PURE__ */ jsx9("input", { value: url, onChange: (event) => setUrl(event.target.value), placeholder: "https://example.com", "aria-label": "Link URL" }),
+    /* @__PURE__ */ jsx9("button", { type: "button", onClick: apply, children: "Apply" }),
+    /* @__PURE__ */ jsx9("button", { type: "button", "aria-label": "Remove link", onClick: () => editor?.chain().focus().unsetLink().run(), children: /* @__PURE__ */ jsx9(Unlink, { size: 14 }) }),
+    error ? /* @__PURE__ */ jsx9("span", { className: "nt-form-error", children: error }) : null
   ] });
 }
 
 // src/package/controls/TableControls.tsx
-import { jsx as jsx9, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx10, jsxs as jsxs6 } from "react/jsx-runtime";
 function TableControls({ editor }) {
   if (!editor) return null;
-  return /* @__PURE__ */ jsxs5("div", { className: "nt-table-controls", "aria-label": "Table controls", children: [
-    /* @__PURE__ */ jsx9("button", { type: "button", onClick: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), children: "Table" }),
-    /* @__PURE__ */ jsx9("button", { type: "button", onClick: () => editor.chain().focus().addRowAfter().run(), children: "Row" }),
-    /* @__PURE__ */ jsx9("button", { type: "button", onClick: () => editor.chain().focus().addColumnAfter().run(), children: "Column" }),
-    /* @__PURE__ */ jsx9("button", { type: "button", onClick: () => editor.chain().focus().toggleHeaderRow().run(), children: "Header" }),
-    /* @__PURE__ */ jsx9("button", { type: "button", onClick: () => editor.chain().focus().deleteTable().run(), children: "Delete" })
+  return /* @__PURE__ */ jsxs6("div", { className: "nt-table-controls", "aria-label": "Table controls", children: [
+    /* @__PURE__ */ jsx10("button", { type: "button", onClick: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), children: "Table" }),
+    /* @__PURE__ */ jsx10("button", { type: "button", onClick: () => editor.chain().focus().addRowAfter().run(), children: "Row" }),
+    /* @__PURE__ */ jsx10("button", { type: "button", onClick: () => editor.chain().focus().addColumnAfter().run(), children: "Column" }),
+    /* @__PURE__ */ jsx10("button", { type: "button", onClick: () => editor.chain().focus().toggleHeaderRow().run(), children: "Header" }),
+    /* @__PURE__ */ jsx10("button", { type: "button", onClick: () => editor.chain().focus().deleteTable().run(), children: "Delete" })
   ] });
 }
 
 // src/package/toolbars/ToolbarGroup.tsx
-import { jsx as jsx10 } from "react/jsx-runtime";
+import { jsx as jsx11 } from "react/jsx-runtime";
 function ToolbarGroup({ children }) {
-  return /* @__PURE__ */ jsx10("div", { className: "nt-toolbar-group", role: "group", children });
+  return /* @__PURE__ */ jsx11("div", { className: "nt-toolbar-group", role: "group", children });
 }
 
 // src/package/toolbars/Toolbar.tsx
-import { jsx as jsx11, jsxs as jsxs6 } from "react/jsx-runtime";
-function Toolbar({ editor, mode, onSave, onImageUpload }) {
+import { jsx as jsx12, jsxs as jsxs7 } from "react/jsx-runtime";
+function Toolbar({ editor, mode, density = "comfortable", customItems = [], onSave, onImageUpload }) {
   if (!editor || mode === false || mode === "none") return null;
   const minimal = mode === "minimal";
   const ribbon = mode === "ribbon";
   const run = (command2) => command2();
   const save = () => onSave?.({ editor, html: editor.getHTML(), json: editor.getJSON(), text: editor.getText(), markdown: "" });
-  return /* @__PURE__ */ jsxs6("div", { className: `nt-toolbar nt-toolbar-${mode}`, "aria-label": "Editor toolbar", children: [
-    /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Undo2, { size: 16 }), label: "Undo", onClick: () => run(() => editor.chain().focus().undo().run()) }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Redo2, { size: 16 }), label: "Redo", onClick: () => run(() => editor.chain().focus().redo().run()) }),
-      onSave ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Save, { size: 16 }), label: "Save", onClick: save }) : null
+  return /* @__PURE__ */ jsxs7("div", { className: `nt-toolbar nt-toolbar-${mode} nt-toolbar-density-${density}`, "aria-label": "Editor toolbar", children: [
+    /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Undo2, { size: 16 }), label: "Undo", onClick: () => run(() => editor.chain().focus().undo().run()) }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Redo2, { size: 16 }), label: "Redo", onClick: () => run(() => editor.chain().focus().redo().run()) }),
+      onSave ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Save, { size: 16 }), label: "Save", onClick: save }) : null
     ] }),
-    /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Pilcrow, { size: 16 }), label: "Paragraph", active: editor.isActive("paragraph"), onClick: () => editor.chain().focus().setParagraph().run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Heading1, { size: 16 }), label: "Heading 1", active: editor.isActive("heading", { level: 1 }), onClick: () => editor.chain().focus().toggleHeading({ level: 1 }).run() }),
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Heading2, { size: 16 }), label: "Heading 2", active: editor.isActive("heading", { level: 2 }), onClick: () => editor.chain().focus().toggleHeading({ level: 2 }).run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Heading3, { size: 16 }), label: "Heading 3", active: editor.isActive("heading", { level: 3 }), onClick: () => editor.chain().focus().toggleHeading({ level: 3 }).run() }) : null
+    /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Pilcrow, { size: 16 }), label: "Paragraph", active: editor.isActive("paragraph"), onClick: () => editor.chain().focus().setParagraph().run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Heading1, { size: 16 }), label: "Heading 1", active: editor.isActive("heading", { level: 1 }), onClick: () => editor.chain().focus().toggleHeading({ level: 1 }).run() }),
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Heading2, { size: 16 }), label: "Heading 2", active: editor.isActive("heading", { level: 2 }), onClick: () => editor.chain().focus().toggleHeading({ level: 2 }).run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Heading3, { size: 16 }), label: "Heading 3", active: editor.isActive("heading", { level: 3 }), onClick: () => editor.chain().focus().toggleHeading({ level: 3 }).run() }) : null
     ] }),
-    /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Bold, { size: 16 }), label: "Bold", active: editor.isActive("bold"), onClick: () => editor.chain().focus().toggleBold().run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Italic, { size: 16 }), label: "Italic", active: editor.isActive("italic"), onClick: () => editor.chain().focus().toggleItalic().run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Underline, { size: 16 }), label: "Underline", active: editor.isActive("underline"), onClick: () => editor.chain().focus().toggleUnderline().run() }),
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Strikethrough, { size: 16 }), label: "Strike", active: editor.isActive("strike"), onClick: () => editor.chain().focus().toggleStrike().run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Code, { size: 16 }), label: "Inline code", active: editor.isActive("code"), onClick: () => editor.chain().focus().toggleCode().run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Superscript, { size: 16 }), label: "Superscript", active: editor.isActive("superscript"), onClick: () => editor.chain().focus().toggleSuperscript().run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Subscript, { size: 16 }), label: "Subscript", active: editor.isActive("subscript"), onClick: () => editor.chain().focus().toggleSubscript().run() }) : null
+    /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Bold, { size: 16 }), label: "Bold", active: editor.isActive("bold"), onClick: () => editor.chain().focus().toggleBold().run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Italic, { size: 16 }), label: "Italic", active: editor.isActive("italic"), onClick: () => editor.chain().focus().toggleItalic().run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Underline, { size: 16 }), label: "Underline", active: editor.isActive("underline"), onClick: () => editor.chain().focus().toggleUnderline().run() }),
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Strikethrough, { size: 16 }), label: "Strike", active: editor.isActive("strike"), onClick: () => editor.chain().focus().toggleStrike().run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Code, { size: 16 }), label: "Inline code", active: editor.isActive("code"), onClick: () => editor.chain().focus().toggleCode().run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Superscript, { size: 16 }), label: "Superscript", active: editor.isActive("superscript"), onClick: () => editor.chain().focus().toggleSuperscript().run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Subscript, { size: 16 }), label: "Subscript", active: editor.isActive("subscript"), onClick: () => editor.chain().focus().toggleSubscript().run() }) : null
     ] }),
-    !minimal ? /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ColorPicker, { label: "Text color", onChange: (color) => color ? editor.chain().focus().setColor(color).run() : editor.chain().focus().unsetColor().run() }),
-      /* @__PURE__ */ jsx11(ColorPicker, { label: "Highlight color", onChange: (color) => color ? editor.chain().focus().toggleHighlight({ color }).run() : editor.chain().focus().unsetHighlight().run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Highlighter, { size: 16 }), label: "Clear formatting", onClick: () => editor.chain().focus().unsetAllMarks().clearNodes().run() })
+    !minimal ? /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ColorPicker, { label: "Text color", onChange: (color) => color ? editor.chain().focus().setColor(color).run() : editor.chain().focus().unsetColor().run() }),
+      /* @__PURE__ */ jsx12(ColorPicker, { label: "Highlight color", onChange: (color) => color ? editor.chain().focus().toggleHighlight({ color }).run() : editor.chain().focus().unsetHighlight().run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Highlighter, { size: 16 }), label: "Clear formatting", onClick: () => editor.chain().focus().unsetAllMarks().clearNodes().run() })
     ] }) : null,
-    /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(List, { size: 16 }), label: "Bullet list", active: editor.isActive("bulletList"), onClick: () => editor.chain().focus().toggleBulletList().run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(ListOrdered, { size: 16 }), label: "Numbered list", active: editor.isActive("orderedList"), onClick: () => editor.chain().focus().toggleOrderedList().run() }),
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(ListChecks, { size: 16 }), label: "Task list", active: editor.isActive("taskList"), onClick: () => editor.chain().focus().toggleTaskList().run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Quote, { size: 16 }), label: "Quote", active: editor.isActive("blockquote"), onClick: () => editor.chain().focus().toggleBlockquote().run() }) : null,
-      !minimal ? /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Minus, { size: 16 }), label: "Divider", onClick: () => editor.chain().focus().setHorizontalRule().run() }) : null
+    /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(List, { size: 16 }), label: "Bullet list", active: editor.isActive("bulletList"), onClick: () => editor.chain().focus().toggleBulletList().run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(ListOrdered, { size: 16 }), label: "Numbered list", active: editor.isActive("orderedList"), onClick: () => editor.chain().focus().toggleOrderedList().run() }),
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(ListChecks, { size: 16 }), label: "Task list", active: editor.isActive("taskList"), onClick: () => editor.chain().focus().toggleTaskList().run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Quote, { size: 16 }), label: "Quote", active: editor.isActive("blockquote"), onClick: () => editor.chain().focus().toggleBlockquote().run() }) : null,
+      !minimal ? /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Minus, { size: 16 }), label: "Divider", onClick: () => editor.chain().focus().setHorizontalRule().run() }) : null
     ] }),
-    !minimal ? /* @__PURE__ */ jsxs6(ToolbarGroup, { children: [
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(AlignLeft, { size: 16 }), label: "Align left", onClick: () => editor.chain().focus().setTextAlign("left").run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(AlignCenter, { size: 16 }), label: "Align center", onClick: () => editor.chain().focus().setTextAlign("center").run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(AlignRight, { size: 16 }), label: "Align right", onClick: () => editor.chain().focus().setTextAlign("right").run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(AlignJustify, { size: 16 }), label: "Justify", onClick: () => editor.chain().focus().setTextAlign("justify").run() }),
-      /* @__PURE__ */ jsx11(ToolbarButton, { icon: /* @__PURE__ */ jsx11(Eraser, { size: 16 }), label: "Unset alignment", onClick: () => editor.chain().focus().unsetTextAlign().run() })
+    !minimal ? /* @__PURE__ */ jsxs7(ToolbarGroup, { children: [
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(AlignLeft, { size: 16 }), label: "Align left", onClick: () => editor.chain().focus().setTextAlign("left").run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(AlignCenter, { size: 16 }), label: "Align center", onClick: () => editor.chain().focus().setTextAlign("center").run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(AlignRight, { size: 16 }), label: "Align right", onClick: () => editor.chain().focus().setTextAlign("right").run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(AlignJustify, { size: 16 }), label: "Justify", onClick: () => editor.chain().focus().setTextAlign("justify").run() }),
+      /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Eraser, { size: 16 }), label: "Unset alignment", onClick: () => editor.chain().focus().unsetTextAlign().run() })
     ] }) : null,
-    ribbon ? /* @__PURE__ */ jsxs6("div", { className: "nt-toolbar-ribbon-row", children: [
-      /* @__PURE__ */ jsx11(LinkDialog, { editor }),
-      /* @__PURE__ */ jsx11(ImageDialog, { editor, onImageUpload }),
-      /* @__PURE__ */ jsx11(TableControls, { editor }),
-      /* @__PURE__ */ jsx11(ExportMenu, { editor }),
-      /* @__PURE__ */ jsxs6("button", { type: "button", onClick: () => editor.chain().focus().setCallout("info").run(), children: [
-        /* @__PURE__ */ jsx11(Table, { size: 14 }),
+    ribbon ? /* @__PURE__ */ jsxs7("div", { className: "nt-toolbar-ribbon-row", children: [
+      /* @__PURE__ */ jsx12(LinkDialog, { editor }),
+      /* @__PURE__ */ jsx12(ImageDialog, { editor, onImageUpload }),
+      /* @__PURE__ */ jsx12(TableControls, { editor }),
+      /* @__PURE__ */ jsx12(ExportMenu, { editor }),
+      /* @__PURE__ */ jsxs7("button", { type: "button", onClick: () => editor.chain().focus().setCallout("info").run(), children: [
+        /* @__PURE__ */ jsx12(Table, { size: 14 }),
         " Callout"
       ] })
-    ] }) : null
+    ] }) : null,
+    customItems.length ? /* @__PURE__ */ jsx12(ToolbarGroup, { children: customItems.map((item) => /* @__PURE__ */ jsx12(ToolbarButton, { icon: item.icon, label: item.label, active: item.isActive?.(editor), disabled: item.isDisabled?.(editor), onClick: () => item.run(editor) }, item.id)) }) : null
   ] });
 }
 
 // src/package/toolbars/BubbleToolbar.tsx
 import { BubbleMenu } from "@tiptap/react";
 import { Bold as Bold2, Code as Code2, Eraser as Eraser2, Italic as Italic2, Link2 as Link22, MessageSquare, Strikethrough as Strikethrough2, Underline as Underline2 } from "lucide-react";
-import { jsx as jsx12, jsxs as jsxs7 } from "react/jsx-runtime";
+import { jsx as jsx13, jsxs as jsxs8 } from "react/jsx-runtime";
 function BubbleToolbar({ editor }) {
   if (!editor) return null;
-  return /* @__PURE__ */ jsx12(BubbleMenu, { editor, tippyOptions: { duration: 140 }, children: /* @__PURE__ */ jsxs7("div", { className: "nt-bubble-toolbar", children: [
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Bold2, { size: 15 }), label: "Bold", active: editor.isActive("bold"), onClick: () => editor.chain().focus().toggleBold().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Italic2, { size: 15 }), label: "Italic", active: editor.isActive("italic"), onClick: () => editor.chain().focus().toggleItalic().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Underline2, { size: 15 }), label: "Underline", active: editor.isActive("underline"), onClick: () => editor.chain().focus().toggleUnderline().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Strikethrough2, { size: 15 }), label: "Strike", active: editor.isActive("strike"), onClick: () => editor.chain().focus().toggleStrike().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Link22, { size: 15 }), label: "Link", onClick: () => editor.chain().focus().setLink({ href: "https://" }).run() }),
-    /* @__PURE__ */ jsx12(ColorPicker, { label: "Text color", onChange: (color) => color ? editor.chain().focus().setColor(color).run() : editor.chain().focus().unsetColor().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Code2, { size: 15 }), label: "Inline code", onClick: () => editor.chain().focus().toggleCode().run() }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(MessageSquare, { size: 15 }), label: "Comment placeholder", disabled: true }),
-    /* @__PURE__ */ jsx12(ToolbarButton, { icon: /* @__PURE__ */ jsx12(Eraser2, { size: 15 }), label: "Clear formatting", onClick: () => editor.chain().focus().unsetAllMarks().run() })
+  return /* @__PURE__ */ jsx13(BubbleMenu, { editor, tippyOptions: { duration: 140 }, children: /* @__PURE__ */ jsxs8("div", { className: "nt-bubble-toolbar", children: [
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Bold2, { size: 15 }), label: "Bold", active: editor.isActive("bold"), onClick: () => editor.chain().focus().toggleBold().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Italic2, { size: 15 }), label: "Italic", active: editor.isActive("italic"), onClick: () => editor.chain().focus().toggleItalic().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Underline2, { size: 15 }), label: "Underline", active: editor.isActive("underline"), onClick: () => editor.chain().focus().toggleUnderline().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Strikethrough2, { size: 15 }), label: "Strike", active: editor.isActive("strike"), onClick: () => editor.chain().focus().toggleStrike().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Link22, { size: 15 }), label: "Link", onClick: () => editor.chain().focus().setLink({ href: "https://" }).run() }),
+    /* @__PURE__ */ jsx13(ColorPicker, { label: "Text color", onChange: (color) => color ? editor.chain().focus().setColor(color).run() : editor.chain().focus().unsetColor().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Code2, { size: 15 }), label: "Inline code", onClick: () => editor.chain().focus().toggleCode().run() }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(MessageSquare, { size: 15 }), label: "Comment placeholder", disabled: true }),
+    /* @__PURE__ */ jsx13(ToolbarButton, { icon: /* @__PURE__ */ jsx13(Eraser2, { size: 15 }), label: "Clear formatting", onClick: () => editor.chain().focus().unsetAllMarks().run() })
   ] }) });
 }
 
 // src/package/toolbars/FloatingToolbar.tsx
 import { FloatingMenu } from "@tiptap/react";
 import { ImagePlus as ImagePlus2, List as List2, Pilcrow as Pilcrow2, Plus, Quote as Quote2, Table2 } from "lucide-react";
-import { jsx as jsx13, jsxs as jsxs8 } from "react/jsx-runtime";
+import { jsx as jsx14, jsxs as jsxs9 } from "react/jsx-runtime";
 function FloatingToolbar({ editor }) {
   if (!editor) return null;
-  return /* @__PURE__ */ jsx13(FloatingMenu, { editor, tippyOptions: { duration: 140 }, children: /* @__PURE__ */ jsxs8("div", { className: "nt-floating-toolbar", children: [
-    /* @__PURE__ */ jsx13("button", { type: "button", "aria-label": "Insert menu", children: /* @__PURE__ */ jsx13(Plus, { size: 15 }) }),
-    /* @__PURE__ */ jsxs8("button", { type: "button", onClick: () => editor.chain().focus().setParagraph().run(), children: [
-      /* @__PURE__ */ jsx13(Pilcrow2, { size: 14 }),
+  return /* @__PURE__ */ jsx14(FloatingMenu, { editor, tippyOptions: { duration: 140 }, children: /* @__PURE__ */ jsxs9("div", { className: "nt-floating-toolbar", children: [
+    /* @__PURE__ */ jsx14("button", { type: "button", "aria-label": "Insert menu", children: /* @__PURE__ */ jsx14(Plus, { size: 15 }) }),
+    /* @__PURE__ */ jsxs9("button", { type: "button", onClick: () => editor.chain().focus().setParagraph().run(), children: [
+      /* @__PURE__ */ jsx14(Pilcrow2, { size: 14 }),
       " Text"
     ] }),
-    /* @__PURE__ */ jsxs8("button", { type: "button", onClick: () => editor.chain().focus().toggleBulletList().run(), children: [
-      /* @__PURE__ */ jsx13(List2, { size: 14 }),
+    /* @__PURE__ */ jsxs9("button", { type: "button", onClick: () => editor.chain().focus().toggleBulletList().run(), children: [
+      /* @__PURE__ */ jsx14(List2, { size: 14 }),
       " List"
     ] }),
-    /* @__PURE__ */ jsxs8("button", { type: "button", onClick: () => editor.chain().focus().toggleBlockquote().run(), children: [
-      /* @__PURE__ */ jsx13(Quote2, { size: 14 }),
+    /* @__PURE__ */ jsxs9("button", { type: "button", onClick: () => editor.chain().focus().toggleBlockquote().run(), children: [
+      /* @__PURE__ */ jsx14(Quote2, { size: 14 }),
       " Quote"
     ] }),
-    /* @__PURE__ */ jsxs8("button", { type: "button", onClick: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), children: [
-      /* @__PURE__ */ jsx13(Table2, { size: 14 }),
+    /* @__PURE__ */ jsxs9("button", { type: "button", onClick: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), children: [
+      /* @__PURE__ */ jsx14(Table2, { size: 14 }),
       " Table"
     ] }),
-    /* @__PURE__ */ jsxs8("button", { type: "button", onClick: () => editor.chain().focus().setImage({ src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80" }).run(), children: [
-      /* @__PURE__ */ jsx13(ImagePlus2, { size: 14 }),
+    /* @__PURE__ */ jsxs9("button", { type: "button", onClick: () => editor.chain().focus().setImage({ src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80" }).run(), children: [
+      /* @__PURE__ */ jsx14(ImagePlus2, { size: 14 }),
       " Image"
     ] })
   ] }) });
@@ -479,23 +513,27 @@ function FloatingToolbar({ editor }) {
 
 // src/package/toolbars/SlashCommandMenu.tsx
 import { useEffect as useEffect2, useMemo, useState as useState4 } from "react";
-import { Code as Code3, Heading1 as Heading12, Heading2 as Heading22, ImagePlus as ImagePlus3, List as List3, ListChecks as ListChecks2, ListOrdered as ListOrdered2, Minus as Minus2, Quote as Quote3, Table2 as Table22, Text, TriangleAlert } from "lucide-react";
+import { CalendarDays, Code as Code3, File, Heading1 as Heading12, Heading2 as Heading22, ImagePlus as ImagePlus3, List as List3, ListChecks as ListChecks2, ListOrdered as ListOrdered2, Minus as Minus2, Quote as Quote3, Smile, Table2 as Table22, Text, TriangleAlert, Video } from "lucide-react";
 import { motion as motion2, AnimatePresence as AnimatePresence2 } from "framer-motion";
-import { jsx as jsx14, jsxs as jsxs9 } from "react/jsx-runtime";
+import { jsx as jsx15, jsxs as jsxs10 } from "react/jsx-runtime";
 function defaultSlashCommands(editor) {
   return [
-    { id: "text", title: "Text", description: "Plain paragraph", icon: /* @__PURE__ */ jsx14(Text, { size: 16 }), run: () => editor.chain().focus().setParagraph().run() },
-    { id: "h1", title: "Heading 1", description: "Large section heading", icon: /* @__PURE__ */ jsx14(Heading12, { size: 16 }), run: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
-    { id: "h2", title: "Heading 2", description: "Medium section heading", icon: /* @__PURE__ */ jsx14(Heading22, { size: 16 }), run: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
-    { id: "bullet", title: "Bullet list", description: "Unordered list", icon: /* @__PURE__ */ jsx14(List3, { size: 16 }), run: () => editor.chain().focus().toggleBulletList().run() },
-    { id: "ordered", title: "Numbered list", description: "Ordered list", icon: /* @__PURE__ */ jsx14(ListOrdered2, { size: 16 }), run: () => editor.chain().focus().toggleOrderedList().run() },
-    { id: "tasks", title: "Task list", description: "Checklist with nested tasks", icon: /* @__PURE__ */ jsx14(ListChecks2, { size: 16 }), run: () => editor.chain().focus().toggleTaskList().run() },
-    { id: "quote", title: "Quote", description: "Blockquote", icon: /* @__PURE__ */ jsx14(Quote3, { size: 16 }), run: () => editor.chain().focus().toggleBlockquote().run() },
-    { id: "code", title: "Code block", description: "Preformatted code", icon: /* @__PURE__ */ jsx14(Code3, { size: 16 }), run: () => editor.chain().focus().toggleCodeBlock().run() },
-    { id: "divider", title: "Divider", description: "Horizontal rule", icon: /* @__PURE__ */ jsx14(Minus2, { size: 16 }), run: () => editor.chain().focus().setHorizontalRule().run() },
-    { id: "image", title: "Image", description: "Insert sample image", icon: /* @__PURE__ */ jsx14(ImagePlus3, { size: 16 }), run: () => editor.chain().focus().setImage({ src: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80" }).run() },
-    { id: "table", title: "Table", description: "3 by 3 table", icon: /* @__PURE__ */ jsx14(Table22, { size: 16 }), run: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
-    { id: "callout", title: "Warning", description: "Callout block", icon: /* @__PURE__ */ jsx14(TriangleAlert, { size: 16 }), run: () => editor.chain().focus().setCallout("warning").run() }
+    { id: "text", category: "Basic", title: "Text", description: "Plain paragraph", icon: /* @__PURE__ */ jsx15(Text, { size: 16 }), run: () => editor.chain().focus().setParagraph().run() },
+    { id: "h1", category: "Basic", title: "Heading 1", description: "Large section heading", icon: /* @__PURE__ */ jsx15(Heading12, { size: 16 }), run: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
+    { id: "h2", category: "Basic", title: "Heading 2", description: "Medium section heading", icon: /* @__PURE__ */ jsx15(Heading22, { size: 16 }), run: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
+    { id: "bullet", category: "Basic", title: "Bullet list", description: "Unordered list", icon: /* @__PURE__ */ jsx15(List3, { size: 16 }), run: () => editor.chain().focus().toggleBulletList().run() },
+    { id: "ordered", category: "Basic", title: "Numbered list", description: "Ordered list", icon: /* @__PURE__ */ jsx15(ListOrdered2, { size: 16 }), run: () => editor.chain().focus().toggleOrderedList().run() },
+    { id: "tasks", category: "Basic", title: "Task list", description: "Checklist with nested tasks", icon: /* @__PURE__ */ jsx15(ListChecks2, { size: 16 }), run: () => editor.chain().focus().toggleTaskList().run() },
+    { id: "quote", category: "Blocks", title: "Quote", description: "Blockquote", icon: /* @__PURE__ */ jsx15(Quote3, { size: 16 }), run: () => editor.chain().focus().toggleBlockquote().run() },
+    { id: "code", category: "Blocks", title: "Code block", description: "Preformatted code", icon: /* @__PURE__ */ jsx15(Code3, { size: 16 }), run: () => editor.chain().focus().toggleCodeBlock().run() },
+    { id: "divider", category: "Blocks", title: "Divider", description: "Horizontal rule", icon: /* @__PURE__ */ jsx15(Minus2, { size: 16 }), run: () => editor.chain().focus().setHorizontalRule().run() },
+    { id: "callout", category: "Blocks", title: "Warning", description: "Callout block", icon: /* @__PURE__ */ jsx15(TriangleAlert, { size: 16 }), run: () => editor.chain().focus().setCallout("warning").run() },
+    { id: "image", category: "Media", title: "Image", description: "Insert sample image", icon: /* @__PURE__ */ jsx15(ImagePlus3, { size: 16 }), run: () => editor.chain().focus().setImage({ src: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80" }).run() },
+    { id: "video", category: "Media", title: "Video embed", description: "Placeholder embed block", icon: /* @__PURE__ */ jsx15(Video, { size: 16 }), run: () => editor.chain().focus().insertContent("<aside data-type='callout' data-kind='info'><p>Video embed placeholder</p></aside>").run() },
+    { id: "file", category: "Media", title: "File attachment", description: "Attachment placeholder", icon: /* @__PURE__ */ jsx15(File, { size: 16 }), run: () => editor.chain().focus().insertContent("<aside data-type='callout' data-kind='info'><p>File attachment placeholder</p></aside>").run() },
+    { id: "table", category: "Advanced", title: "Table", description: "3 by 3 table", icon: /* @__PURE__ */ jsx15(Table22, { size: 16 }), run: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+    { id: "date", category: "Advanced", title: "Date", description: "Insert today's date", icon: /* @__PURE__ */ jsx15(CalendarDays, { size: 16 }), run: () => editor.chain().focus().insertContent((/* @__PURE__ */ new Date()).toLocaleDateString()).run() },
+    { id: "emoji", category: "Advanced", title: "Emoji", description: "Emoji placeholder", icon: /* @__PURE__ */ jsx15(Smile, { size: 16 }), run: () => editor.chain().focus().insertContent("\u2728").run() }
   ];
 }
 function SlashCommandMenu({ editor, customCommands = [] }) {
@@ -504,6 +542,11 @@ function SlashCommandMenu({ editor, customCommands = [] }) {
   const [selected, setSelected] = useState4(0);
   const commands2 = useMemo(() => editor ? [...defaultSlashCommands(editor), ...customCommands] : [], [editor, customCommands]);
   const filtered = commands2.filter((item) => `${item.title} ${item.description} ${item.keywords?.join(" ") ?? ""}`.toLowerCase().includes(query.toLowerCase()));
+  const grouped = filtered.slice(0, 12).reduce((acc, item) => {
+    const category = item.category ?? "Recent";
+    acc[category] = [...acc[category] ?? [], item];
+    return acc;
+  }, {});
   useEffect2(() => {
     if (!editor) return;
     const update = () => {
@@ -543,54 +586,194 @@ function SlashCommandMenu({ editor, customCommands = [] }) {
     return () => window.removeEventListener("keydown", handle);
   }, [editor, filtered, open, query.length, selected]);
   if (!editor) return null;
-  return /* @__PURE__ */ jsx14(AnimatePresence2, { children: open ? /* @__PURE__ */ jsxs9(motion2.div, { className: "nt-slash-menu", initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 8 }, children: [
-    /* @__PURE__ */ jsx14("div", { className: "nt-slash-header", children: "Blocks" }),
-    filtered.slice(0, 8).map((item, index) => /* @__PURE__ */ jsxs9(
-      "button",
-      {
-        type: "button",
-        className: index === selected ? "is-selected" : "",
-        onMouseDown: (event) => {
-          event.preventDefault();
-          editor.chain().focus().deleteRange({ from: editor.state.selection.from - query.length - 1, to: editor.state.selection.from }).run();
-          item.run(editor);
-          setOpen(false);
-        },
-        children: [
-          /* @__PURE__ */ jsx14("span", { children: item.icon }),
-          /* @__PURE__ */ jsx14("strong", { children: item.title }),
-          /* @__PURE__ */ jsx14("small", { children: item.description })
-        ]
-      },
-      item.id
-    ))
+  return /* @__PURE__ */ jsx15(AnimatePresence2, { children: open ? /* @__PURE__ */ jsxs10(motion2.div, { className: "nt-slash-menu", initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 8 }, children: [
+    /* @__PURE__ */ jsx15("div", { className: "nt-slash-header", children: "Blocks" }),
+    filtered.length === 0 ? /* @__PURE__ */ jsx15("div", { className: "nt-slash-empty", children: "No matching blocks." }) : null,
+    Object.entries(grouped).map(([category, items]) => /* @__PURE__ */ jsxs10("div", { children: [
+      /* @__PURE__ */ jsx15("div", { className: "nt-slash-category", children: category }),
+      items.map((item) => {
+        const index = filtered.findIndex((filteredItem) => filteredItem.id === item.id);
+        return /* @__PURE__ */ jsxs10(
+          "button",
+          {
+            type: "button",
+            className: index === selected ? "is-selected" : "",
+            onMouseDown: (event) => {
+              event.preventDefault();
+              editor.chain().focus().deleteRange({ from: editor.state.selection.from - query.length - 1, to: editor.state.selection.from }).run();
+              item.run(editor);
+              setOpen(false);
+            },
+            children: [
+              /* @__PURE__ */ jsx15("span", { children: item.icon }),
+              /* @__PURE__ */ jsx15("strong", { children: item.title }),
+              /* @__PURE__ */ jsx15("small", { children: item.description })
+            ]
+          },
+          item.id
+        );
+      })
+    ] }, category))
   ] }) : null });
 }
 
 // src/package/toolbars/ContextualToolbar.tsx
-import { Fragment as Fragment2, jsx as jsx15, jsxs as jsxs10 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx16, jsxs as jsxs11 } from "react/jsx-runtime";
 function ContextualToolbar({ editor }) {
   if (!editor || !editor.isActive("image") && !editor.isActive("table") && !editor.isActive("callout")) return null;
-  return /* @__PURE__ */ jsxs10("div", { className: "nt-contextual-toolbar", "aria-label": "Contextual controls", children: [
-    editor.isActive("image") ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("image", { width: "50%" }).run(), children: "50%" }),
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("image", { align: "center" }).run(), children: "Center" }),
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().deleteSelection().run(), children: "Remove" })
+  return /* @__PURE__ */ jsxs11("div", { className: "nt-contextual-toolbar", "aria-label": "Contextual controls", children: [
+    editor.isActive("image") ? /* @__PURE__ */ jsxs11(Fragment2, { children: [
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("image", { width: "50%" }).run(), children: "50%" }),
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("image", { align: "center" }).run(), children: "Center" }),
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().deleteSelection().run(), children: "Remove" })
     ] }) : null,
-    editor.isActive("table") ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().addRowAfter().run(), children: "Add row" }),
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().addColumnAfter().run(), children: "Add column" }),
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().deleteTable().run(), children: "Delete table" })
+    editor.isActive("table") ? /* @__PURE__ */ jsxs11(Fragment2, { children: [
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().addRowAfter().run(), children: "Add row" }),
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().addColumnAfter().run(), children: "Add column" }),
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().deleteTable().run(), children: "Delete table" })
     ] }) : null,
-    editor.isActive("callout") ? /* @__PURE__ */ jsxs10(Fragment2, { children: [
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("callout", { kind: "info" }).run(), children: "Info" }),
-      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("callout", { kind: "warning" }).run(), children: "Warning" })
+    editor.isActive("callout") ? /* @__PURE__ */ jsxs11(Fragment2, { children: [
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("callout", { kind: "info" }).run(), children: "Info" }),
+      /* @__PURE__ */ jsx16("button", { type: "button", onClick: () => editor.chain().focus().updateAttributes("callout", { kind: "warning" }).run(), children: "Warning" })
     ] }) : null
   ] });
 }
 
+// src/package/commands/CommandPalette.tsx
+import { useEffect as useEffect3, useMemo as useMemo2, useState as useState5 } from "react";
+import { Command, Search as Search2 } from "lucide-react";
+import { AnimatePresence as AnimatePresence3, motion as motion3 } from "framer-motion";
+
+// src/package/commands/commandRegistry.tsx
+import {
+  Bold as Bold3,
+  Code as Code4,
+  Download as Download2,
+  FileText,
+  Heading1 as Heading13,
+  Heading2 as Heading23,
+  ImagePlus as ImagePlus4,
+  Italic as Italic3,
+  Link2 as Link23,
+  List as List4,
+  Minus as Minus3,
+  Quote as Quote4,
+  Save as Save2,
+  Search,
+  Table2 as Table23,
+  Trash2
+} from "lucide-react";
+import { jsx as jsx17 } from "react/jsx-runtime";
+function getCommandRegistry(actions) {
+  return [
+    { id: "focus", category: "Editor", title: "Focus editor", description: "Move focus into the writing canvas", icon: /* @__PURE__ */ jsx17(Search, { size: 16 }), run: (editor) => editor?.commands.focus() },
+    { id: "clear", category: "Editor", title: "Clear content", description: "Remove all editor content", icon: /* @__PURE__ */ jsx17(Trash2, { size: 16 }), run: (editor) => editor?.commands.clearContent() },
+    { id: "templates", category: "Editor", title: "Open templates", description: "Browse writing, business, and developer templates", icon: /* @__PURE__ */ jsx17(FileText, { size: 16 }), run: () => actions?.openTemplates?.() },
+    { id: "save", category: "Editor", title: "Save document", description: "Call the save callback", icon: /* @__PURE__ */ jsx17(Save2, { size: 16 }), run: () => actions?.save?.() },
+    { id: "bold", category: "Formatting", title: "Bold", description: "Toggle bold text", icon: /* @__PURE__ */ jsx17(Bold3, { size: 16 }), run: (editor) => editor?.chain().focus().toggleBold().run() },
+    { id: "italic", category: "Formatting", title: "Italic", description: "Toggle italic text", icon: /* @__PURE__ */ jsx17(Italic3, { size: 16 }), run: (editor) => editor?.chain().focus().toggleItalic().run() },
+    { id: "h1", category: "Formatting", title: "Heading 1", description: "Convert block to heading 1", icon: /* @__PURE__ */ jsx17(Heading13, { size: 16 }), run: (editor) => editor?.chain().focus().toggleHeading({ level: 1 }).run() },
+    { id: "h2", category: "Formatting", title: "Heading 2", description: "Convert block to heading 2", icon: /* @__PURE__ */ jsx17(Heading23, { size: 16 }), run: (editor) => editor?.chain().focus().toggleHeading({ level: 2 }).run() },
+    { id: "list", category: "Formatting", title: "Bullet list", description: "Toggle unordered list", icon: /* @__PURE__ */ jsx17(List4, { size: 16 }), run: (editor) => editor?.chain().focus().toggleBulletList().run() },
+    { id: "quote", category: "Formatting", title: "Quote", description: "Toggle blockquote", icon: /* @__PURE__ */ jsx17(Quote4, { size: 16 }), run: (editor) => editor?.chain().focus().toggleBlockquote().run() },
+    { id: "code", category: "Formatting", title: "Code block", description: "Toggle code block", icon: /* @__PURE__ */ jsx17(Code4, { size: 16 }), run: (editor) => editor?.chain().focus().toggleCodeBlock().run() },
+    { id: "image", category: "Insert", title: "Image", description: "Insert an image placeholder", icon: /* @__PURE__ */ jsx17(ImagePlus4, { size: 16 }), run: (editor) => editor?.chain().focus().setImage({ src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=80" }).run() },
+    { id: "table", category: "Insert", title: "Table", description: "Insert a 3 by 3 table", icon: /* @__PURE__ */ jsx17(Table23, { size: 16 }), run: (editor) => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+    { id: "callout", category: "Insert", title: "Callout", description: "Insert a useful callout block", icon: /* @__PURE__ */ jsx17(Quote4, { size: 16 }), run: (editor) => editor?.chain().focus().setCallout("info").run() },
+    { id: "divider", category: "Insert", title: "Divider", description: "Insert a horizontal divider", icon: /* @__PURE__ */ jsx17(Minus3, { size: 16 }), run: (editor) => editor?.chain().focus().setHorizontalRule().run() },
+    { id: "link", category: "Insert", title: "Link", description: "Add a link to selected text", icon: /* @__PURE__ */ jsx17(Link23, { size: 16 }), run: (editor) => editor?.chain().focus().setLink({ href: "https://" }).run() },
+    { id: "theme", category: "View", title: "Toggle dark mode", description: "Switch the demo theme", icon: /* @__PURE__ */ jsx17(Search, { size: 16 }), run: () => actions?.toggleTheme?.() },
+    { id: "copy-html", category: "Export", title: "Copy HTML", description: "Copy rendered HTML", icon: /* @__PURE__ */ jsx17(Download2, { size: 16 }), run: (editor) => editor && void copyEditorOutput(editor, "html") },
+    { id: "copy-markdown", category: "Export", title: "Copy Markdown", description: "Copy markdown output", icon: /* @__PURE__ */ jsx17(Download2, { size: 16 }), run: (editor) => editor && void copyEditorOutput(editor, "markdown") },
+    { id: "download-html", category: "Export", title: "Download HTML", description: "Download a .html file", icon: /* @__PURE__ */ jsx17(Download2, { size: 16 }), run: (editor) => editor && downloadEditorOutput(editor, "html") },
+    { id: "print", category: "Export", title: "Print document", description: "Open browser print dialog", icon: /* @__PURE__ */ jsx17(Download2, { size: 16 }), run: () => typeof window !== "undefined" && window.print() },
+    { id: "docs", category: "Docs", title: "Open API docs", description: "Read package usage examples", icon: /* @__PURE__ */ jsx17(FileText, { size: 16 }), run: () => actions?.openDocs?.() }
+  ];
+}
+
+// src/package/commands/CommandPalette.tsx
+import { jsx as jsx18, jsxs as jsxs12 } from "react/jsx-runtime";
+function CommandPalette({ editor, open: controlledOpen, onOpenChange, actions }) {
+  const [internalOpen, setInternalOpen] = useState5(false);
+  const [query, setQuery] = useState5("");
+  const [selected, setSelected] = useState5(0);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (next) => {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+  const commands2 = useMemo2(() => getCommandRegistry(actions), [actions]);
+  const filtered = commands2.filter((command2) => `${command2.title} ${command2.description} ${command2.category}`.toLowerCase().includes(query.toLowerCase()));
+  const grouped = filtered.reduce((acc, command2) => {
+    acc[command2.category] = [...acc[command2.category] ?? [], command2];
+    return acc;
+  }, {});
+  useEffect3(() => {
+    const handle = (event) => {
+      const mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setOpen(!open);
+      }
+      if (!open) return;
+      if (event.key === "Escape") setOpen(false);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSelected((index) => Math.min(index + 1, filtered.length - 1));
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setSelected((index) => Math.max(index - 1, 0));
+      }
+      if (event.key === "Enter" && filtered[selected]) {
+        event.preventDefault();
+        filtered[selected].run(editor);
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, [editor, filtered, open, selected]);
+  useEffect3(() => setSelected(0), [query]);
+  return /* @__PURE__ */ jsx18(AnimatePresence3, { children: open ? /* @__PURE__ */ jsx18(motion3.div, { className: "nt-command-overlay", initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, children: /* @__PURE__ */ jsxs12(motion3.div, { className: "nt-command-palette", initial: { opacity: 0, y: 18, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 12, scale: 0.98 }, children: [
+    /* @__PURE__ */ jsxs12("div", { className: "nt-command-search", children: [
+      /* @__PURE__ */ jsx18(Search2, { size: 18 }),
+      /* @__PURE__ */ jsx18("input", { autoFocus: true, value: query, onChange: (event) => setQuery(event.target.value), placeholder: "Search commands...", "aria-label": "Search commands" }),
+      /* @__PURE__ */ jsx18("kbd", { children: "\u2318K" })
+    ] }),
+    /* @__PURE__ */ jsxs12("div", { className: "nt-command-list", children: [
+      filtered.length === 0 ? /* @__PURE__ */ jsx18("div", { className: "nt-command-empty", children: "No commands found." }) : null,
+      Object.entries(grouped).map(([category, items]) => /* @__PURE__ */ jsxs12("div", { className: "nt-command-group", children: [
+        /* @__PURE__ */ jsx18("div", { className: "nt-command-category", children: category }),
+        items.map((command2) => {
+          const flatIndex = filtered.findIndex((item) => item.id === command2.id);
+          return /* @__PURE__ */ jsxs12(
+            "button",
+            {
+              type: "button",
+              className: flatIndex === selected ? "is-selected" : "",
+              onClick: () => {
+                command2.run(editor);
+                setOpen(false);
+              },
+              children: [
+                /* @__PURE__ */ jsx18("span", { className: "nt-command-icon", children: command2.icon ?? /* @__PURE__ */ jsx18(Command, { size: 16 }) }),
+                /* @__PURE__ */ jsxs12("span", { children: [
+                  /* @__PURE__ */ jsx18("strong", { children: command2.title }),
+                  /* @__PURE__ */ jsx18("small", { children: command2.description })
+                ] })
+              ]
+            },
+            command2.id
+          );
+        })
+      ] }, category))
+    ] })
+  ] }) }) : null });
+}
+
 // src/package/controls/ShortcutsDialog.tsx
-import { jsx as jsx16, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx19, jsxs as jsxs13 } from "react/jsx-runtime";
 var shortcuts = [
   ["Cmd/Ctrl + B", "Bold"],
   ["Cmd/Ctrl + I", "Italic"],
@@ -601,17 +784,17 @@ var shortcuts = [
   ["Escape", "Close menus"]
 ];
 function ShortcutsDialog() {
-  return /* @__PURE__ */ jsxs11("details", { className: "nt-shortcuts", children: [
-    /* @__PURE__ */ jsx16("summary", { children: "Shortcuts" }),
-    /* @__PURE__ */ jsx16("div", { children: shortcuts.map(([key, label]) => /* @__PURE__ */ jsxs11("p", { children: [
-      /* @__PURE__ */ jsx16("kbd", { children: key }),
-      /* @__PURE__ */ jsx16("span", { children: label })
+  return /* @__PURE__ */ jsxs13("details", { className: "nt-shortcuts", children: [
+    /* @__PURE__ */ jsx19("summary", { children: "Shortcuts" }),
+    /* @__PURE__ */ jsx19("div", { children: shortcuts.map(([key, label]) => /* @__PURE__ */ jsxs13("p", { children: [
+      /* @__PURE__ */ jsx19("kbd", { children: key }),
+      /* @__PURE__ */ jsx19("span", { children: label })
     ] }, key)) })
   ] });
 }
 
 // src/package/hooks/useNovaEditor.ts
-import { useMemo as useMemo2 } from "react";
+import { useMemo as useMemo3 } from "react";
 import { useEditor } from "@tiptap/react";
 
 // src/package/extensions/createEditorExtensions.ts
@@ -2860,8 +3043,8 @@ function createEditorExtensions(placeholder = "Start writing...", extraExtension
 
 // src/package/hooks/useNovaEditor.ts
 function useNovaEditor(props) {
-  const pluginExtensions = useMemo2(() => props.plugins?.flatMap((plugin) => plugin.extensions ?? []) ?? [], [props.plugins]);
-  const extensions = useMemo2(
+  const pluginExtensions = useMemo3(() => props.plugins?.flatMap((plugin) => plugin.extensions ?? []) ?? [], [props.plugins]);
+  const extensions = useMemo3(
     () => createEditorExtensions(props.placeholder, [...pluginExtensions, ...props.extensions ?? []]),
     [pluginExtensions, props.extensions, props.placeholder]
   );
@@ -2926,9 +3109,9 @@ function useEditorStats(editor) {
 }
 
 // src/package/hooks/useEditorShortcuts.ts
-import { useEffect as useEffect3 } from "react";
+import { useEffect as useEffect4 } from "react";
 function useEditorShortcuts(editor, onSave) {
-  useEffect3(() => {
+  useEffect4(() => {
     if (!editor || typeof window === "undefined") return;
     const handle = (event) => {
       const mod = event.metaKey || event.ctrlKey;
@@ -2948,10 +3131,10 @@ function useEditorShortcuts(editor, onSave) {
 }
 
 // src/package/hooks/useControlledEditorState.ts
-import { useEffect as useEffect4, useRef as useRef3 } from "react";
+import { useEffect as useEffect5, useRef as useRef3 } from "react";
 function useControlledEditorState(editor, value) {
   const lastValue = useRef3(value);
-  useEffect4(() => {
+  useEffect5(() => {
     if (!editor || value === void 0 || value === lastValue.current) return;
     const current = typeof value === "string" ? editor.getHTML() : JSON.stringify(editor.getJSON());
     const next = typeof value === "string" ? value : JSON.stringify(value);
@@ -2975,6 +3158,12 @@ var themeTokenMap = {
     border: "#dbe3ef",
     text: "#0f172a",
     mutedText: "#64748b",
+    foreground: "#0f172a",
+    muted: "#64748b",
+    toolbarBackground: "#ffffff",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
     radius: "14px",
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
     shadow: "0 18px 60px rgba(15, 23, 42, 0.10)"
@@ -2987,6 +3176,12 @@ var themeTokenMap = {
     border: "#334155",
     text: "#f8fafc",
     mutedText: "#94a3b8",
+    foreground: "#f8fafc",
+    muted: "#94a3b8",
+    toolbarBackground: "#111827",
+    editorBackground: "#172033",
+    popoverBackground: "#172033",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
     radius: "14px",
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
     shadow: "0 24px 80px rgba(0, 0, 0, 0.34)"
@@ -2999,6 +3194,12 @@ var themeTokenMap = {
     border: "#e5e7eb",
     text: "#111827",
     mutedText: "#6b7280",
+    foreground: "#111827",
+    muted: "#6b7280",
+    toolbarBackground: "#ffffff",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
     radius: "8px",
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
     shadow: "none"
@@ -3011,6 +3212,12 @@ var themeTokenMap = {
     border: "rgba(14, 116, 144, 0.18)",
     text: "#0f172a",
     mutedText: "#46616e",
+    foreground: "#0f172a",
+    muted: "#46616e",
+    toolbarBackground: "rgba(255, 255, 255, 0.72)",
+    editorBackground: "rgba(255, 255, 255, 0.72)",
+    popoverBackground: "rgba(255, 255, 255, 0.88)",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
     radius: "18px",
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
     shadow: "0 22px 70px rgba(8, 145, 178, 0.18)"
@@ -3023,6 +3230,12 @@ var themeTokenMap = {
     border: "#d7deea",
     text: "#202124",
     mutedText: "#5f6368",
+    foreground: "#202124",
+    muted: "#5f6368",
+    toolbarBackground: "#ffffff",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Inter, Arial, sans-serif",
     radius: "10px",
     fontFamily: "Inter, Arial, sans-serif",
     shadow: "0 12px 36px rgba(60, 64, 67, 0.14)"
@@ -3035,9 +3248,69 @@ var themeTokenMap = {
     border: "#e4e3df",
     text: "#2f3437",
     mutedText: "#787774",
+    foreground: "#2f3437",
+    muted: "#787774",
+    toolbarBackground: "#fbfbfa",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
     radius: "8px",
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
     shadow: "0 16px 44px rgba(55, 53, 47, 0.10)"
+  },
+  medium: {
+    accent: "#111827",
+    background: "#fffdf8",
+    surface: "#ffffff",
+    surfaceMuted: "#f6f3ea",
+    border: "#e7e2d4",
+    text: "#1f2937",
+    mutedText: "#6b7280",
+    foreground: "#1f2937",
+    muted: "#6b7280",
+    toolbarBackground: "#ffffff",
+    editorBackground: "#fffdf8",
+    popoverBackground: "#ffffff",
+    headingFont: "Georgia, ui-serif, serif",
+    radius: "12px",
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+    shadow: "0 18px 54px rgba(31, 41, 55, 0.09)"
+  },
+  editorial: {
+    accent: "#be123c",
+    background: "#f8fafc",
+    surface: "#ffffff",
+    surfaceMuted: "#f1f5f9",
+    border: "#dbe3ef",
+    text: "#111827",
+    mutedText: "#64748b",
+    foreground: "#111827",
+    muted: "#64748b",
+    toolbarBackground: "#ffffff",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Georgia, ui-serif, serif",
+    radius: "16px",
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+    shadow: "0 22px 70px rgba(190, 18, 60, 0.10)"
+  },
+  compact: {
+    accent: "#0f766e",
+    background: "#f8fafc",
+    surface: "#ffffff",
+    surfaceMuted: "#eef2f7",
+    border: "#d8e0ec",
+    text: "#0f172a",
+    mutedText: "#64748b",
+    foreground: "#0f172a",
+    muted: "#64748b",
+    toolbarBackground: "#f8fafc",
+    editorBackground: "#ffffff",
+    popoverBackground: "#ffffff",
+    headingFont: "Inter, ui-sans-serif, system-ui, sans-serif",
+    radius: "8px",
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+    shadow: "0 10px 30px rgba(15, 23, 42, 0.08)"
   }
 };
 
@@ -3059,6 +3332,11 @@ function themeStyle(tokens) {
     "--nt-border": tokens.border,
     "--nt-text": tokens.text,
     "--nt-muted": tokens.mutedText,
+    "--nt-foreground": tokens.foreground,
+    "--nt-toolbar-bg": tokens.toolbarBackground,
+    "--nt-editor-bg": tokens.editorBackground,
+    "--nt-popover-bg": tokens.popoverBackground,
+    "--nt-heading-font": tokens.headingFont,
     "--nt-radius": tokens.radius,
     "--nt-font": tokens.fontFamily,
     "--nt-shadow": tokens.shadow
@@ -3066,7 +3344,7 @@ function themeStyle(tokens) {
 }
 
 // src/package/editor/NovaTextEditor.tsx
-import { jsx as jsx17, jsxs as jsxs12 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs14 } from "react/jsx-runtime";
 function toCssSize(value) {
   return typeof value === "number" ? `${value}px` : value;
 }
@@ -3075,7 +3353,7 @@ var NovaTextEditor = forwardRef(function NovaTextEditor2(props, ref) {
   const { markCommitted } = useControlledEditorState(editor, props.value);
   const stats = useEditorStats(editor);
   useEditorShortcuts(editor, props.onSave);
-  const tokens = useMemo3(() => resolveThemeTokens(props.theme, props.themeTokens, props.accentColor), [props.accentColor, props.theme, props.themeTokens]);
+  const tokens = useMemo4(() => resolveThemeTokens(props.theme, props.themeTokens, props.accentColor), [props.accentColor, props.theme, props.themeTokens]);
   const style = {
     ...themeStyle(tokens),
     minHeight: toCssSize(props.minHeight),
@@ -3096,51 +3374,214 @@ var NovaTextEditor = forwardRef(function NovaTextEditor2(props, ref) {
       },
       clearContent: () => editor?.commands.clearContent(),
       focus: () => editor?.commands.focus(),
-      blur: () => editor?.commands.blur()
+      blur: () => editor?.commands.blur(),
+      insertContent: (content) => editor?.commands.insertContent(content),
+      insertTemplate: (template) => editor?.commands.setContent(template.content),
+      exportContent: (format = props.outputFormat ?? "html") => editor ? outputForFormat(editor, format) : null
     }),
-    [editor, markCommitted]
+    [editor, markCommitted, props.outputFormat]
   );
-  const toolbar = props.toolbar ?? "classic";
-  return /* @__PURE__ */ jsx17(EditorProvider, { editor, children: /* @__PURE__ */ jsxs12(EditorShell, { className: clsx4("nt-theme", `nt-theme-${props.theme ?? "light"}`, props.disabled && "is-disabled", props.className), style, children: [
-    /* @__PURE__ */ jsx17(Toolbar, { editor, mode: toolbar, onSave: props.onSave, onImageUpload: props.onImageUpload ?? props.uploadImage }),
-    /* @__PURE__ */ jsxs12("div", { className: clsx4("nt-editor-frame", props.editorClassName), children: [
-      props.bubbleToolbar !== false ? /* @__PURE__ */ jsx17(BubbleToolbar, { editor }) : null,
-      props.floatingToolbar !== false ? /* @__PURE__ */ jsx17(FloatingToolbar, { editor }) : null,
-      props.slashCommands !== false ? /* @__PURE__ */ jsx17(SlashCommandMenu, { editor, customCommands: props.customSlashCommands }) : null,
-      /* @__PURE__ */ jsx17(ContextualToolbar, { editor }),
-      /* @__PURE__ */ jsx17(EditorViewport, { editor, className: props.contentClassName })
+  const toolbar = props.toolbarMode ?? props.toolbar ?? "classic";
+  const canvasMode = props.canvasMode ?? (props.theme === "medium" ? "medium" : props.theme === "notion" ? "notion" : "document");
+  return /* @__PURE__ */ jsx20(EditorProvider, { editor, children: /* @__PURE__ */ jsxs14(EditorShell, { className: clsx5("nt-theme", `nt-theme-${props.theme ?? "light"}`, `nt-density-${props.toolbarDensity ?? "comfortable"}`, props.disabled && "is-disabled", props.className), style, children: [
+    /* @__PURE__ */ jsx20(Toolbar, { editor, mode: toolbar, density: props.toolbarDensity, customItems: props.customToolbarItems, onSave: props.onSave, onImageUpload: props.onImageUpload ?? props.uploadImage }),
+    /* @__PURE__ */ jsxs14("div", { className: clsx5("nt-editor-frame", props.editorClassName), children: [
+      props.bubbleToolbar !== false ? /* @__PURE__ */ jsx20(BubbleToolbar, { editor }) : null,
+      props.floatingToolbar !== false ? /* @__PURE__ */ jsx20(FloatingToolbar, { editor }) : null,
+      props.slashCommands !== false ? /* @__PURE__ */ jsx20(SlashCommandMenu, { editor, customCommands: props.customSlashCommands }) : null,
+      /* @__PURE__ */ jsx20(ContextualToolbar, { editor }),
+      /* @__PURE__ */ jsx20(EditorCanvas, { editor, mode: canvasMode, className: props.contentClassName })
     ] }),
-    props.statusBar !== false ? /* @__PURE__ */ jsxs12("footer", { className: "nt-status-bar", children: [
-      /* @__PURE__ */ jsxs12("span", { children: [
+    props.commandPalette !== false ? /* @__PURE__ */ jsx20(
+      CommandPalette,
+      {
+        editor,
+        actions: {
+          save: () => editor && props.onSave?.({ editor, ...serializeEditor(editor) })
+        }
+      }
+    ) : null,
+    props.statusBar !== false ? /* @__PURE__ */ jsxs14("footer", { className: "nt-status-bar", children: [
+      /* @__PURE__ */ jsxs14("span", { children: [
         stats.words,
         " words"
       ] }),
-      /* @__PURE__ */ jsxs12("span", { children: [
+      /* @__PURE__ */ jsxs14("span", { children: [
         stats.characters,
         " characters"
       ] }),
-      /* @__PURE__ */ jsxs12("span", { children: [
+      /* @__PURE__ */ jsxs14("span", { children: [
         stats.readingTime,
         " min read"
       ] }),
-      /* @__PURE__ */ jsx17("span", { children: stats.blockType }),
-      /* @__PURE__ */ jsx17("span", { children: props.outputFormat ?? "html" }),
-      /* @__PURE__ */ jsx17(ShortcutsDialog, {})
+      /* @__PURE__ */ jsxs14("span", { children: [
+        stats.paragraphs,
+        " blocks"
+      ] }),
+      /* @__PURE__ */ jsx20("span", { children: stats.blockType }),
+      /* @__PURE__ */ jsx20("span", { children: props.outputFormat ?? "html" }),
+      /* @__PURE__ */ jsx20("span", { children: props.theme ?? "light" }),
+      /* @__PURE__ */ jsx20("span", { children: toolbar || "headless" }),
+      /* @__PURE__ */ jsx20(ShortcutsDialog, {})
     ] }) : null
   ] }) });
 });
+
+// src/package/templates/defaultTemplates.ts
+var defaultTemplates = [
+  {
+    id: "blank-document",
+    title: "Blank document",
+    description: "A distraction-free starting point for notes, drafts, and long-form writing.",
+    category: "writing",
+    useCase: "General writing",
+    difficulty: "Beginner",
+    estimatedMinutes: 5,
+    icon: "FileText",
+    tags: ["blank", "notes", "draft"],
+    content: "<h1>Untitled document</h1><p>Start writing...</p>"
+  },
+  {
+    id: "blog-post",
+    title: "Blog post",
+    description: "A polished editorial outline with sections for argument, examples, and a CTA.",
+    category: "writing",
+    useCase: "Content marketing",
+    difficulty: "Intermediate",
+    estimatedMinutes: 45,
+    icon: "Newspaper",
+    tags: ["blog", "article", "medium"],
+    content: "<h1>How to solve a meaningful problem</h1><p><em>A short subtitle that frames the promise of the article.</em></p><h2>Introduction</h2><p>Open with the reader's current situation and the tension they already feel.</p><h2>The problem</h2><p>Explain why the common approach breaks down, using one concrete example.</p><h2>Main points</h2><ul><li><p>Point one with a practical takeaway.</p></li><li><p>Point two with a supporting example.</p></li><li><p>Point three with a simple next step.</p></li></ul><h2>Summary</h2><p>Restate the core idea in plain language.</p><aside data-type='callout' data-kind='success'><p><strong>CTA:</strong> Invite the reader to try the product, subscribe, or share the post.</p></aside>"
+  },
+  {
+    id: "technical-docs",
+    title: "Technical documentation",
+    description: "A complete developer documentation starter with API, examples, and troubleshooting.",
+    category: "developer",
+    useCase: "Developer docs",
+    difficulty: "Advanced",
+    estimatedMinutes: 60,
+    icon: "Code2",
+    tags: ["docs", "api", "developer"],
+    content: "<h1>Technical documentation</h1><h2>Overview</h2><p>Describe what the package does and when to use it.</p><h2>Installation</h2><pre><code>npm install your-package</code></pre><h2>Usage</h2><p>Show the smallest working example.</p><h2>API reference</h2><table><tbody><tr><th>Prop</th><th>Type</th><th>Description</th></tr><tr><td>value</td><td>string</td><td>Controlled content value.</td></tr></tbody></table><h2>Configuration</h2><p>Document common options and defaults.</p><h2>Troubleshooting</h2><p>List common issues and fixes.</p><h2>FAQ</h2><p>Answer developer questions before they open an issue.</p>"
+  },
+  {
+    id: "prd",
+    title: "Product requirements document",
+    description: "A production-ready PRD with goals, personas, user stories, metrics, risks, and timeline.",
+    category: "business",
+    useCase: "Product planning",
+    difficulty: "Advanced",
+    estimatedMinutes: 75,
+    icon: "ClipboardList",
+    tags: ["prd", "product", "planning"],
+    content: "<h1>Product requirements document</h1><h2>Product overview</h2><p>Summarize the feature and the customer problem.</p><h2>Problem statement</h2><p>What pain exists today, who feels it, and why now?</p><h2>Goals</h2><ul><li><p>Improve activation by 15%.</p></li><li><p>Reduce support tickets for this workflow.</p></li></ul><h2>Non-goals</h2><p>Clarify what is intentionally out of scope.</p><h2>User personas</h2><p>Primary and secondary users.</p><h2>Core features</h2><p>Describe must-have capabilities.</p><h2>User stories</h2><ul><li><p>As an admin, I can configure the workflow without engineering help.</p></li></ul><h2>Success metrics</h2><p>Activation, retention, conversion, and qualitative feedback.</p><h2>Timeline</h2><p>Discovery, design, build, beta, launch.</p><h2>Risks</h2><aside data-type='callout' data-kind='warning'><p>Identify dependencies, edge cases, and rollout risk.</p></aside>"
+  },
+  {
+    id: "meeting-notes",
+    title: "Meeting notes",
+    description: "Structured notes with agenda, decisions, action items, and next steps.",
+    category: "business",
+    useCase: "Team meetings",
+    difficulty: "Beginner",
+    estimatedMinutes: 20,
+    icon: "CalendarDays",
+    tags: ["meeting", "notes", "actions"],
+    content: "<h1>Meeting title</h1><p><strong>Date:</strong> Today</p><p><strong>Attendees:</strong> Name, Name, Name</p><h2>Agenda</h2><ol><li><p>Review context</p></li><li><p>Discuss options</p></li><li><p>Decide next steps</p></li></ol><h2>Discussion notes</h2><p>Capture key points and tradeoffs.</p><h2>Decisions</h2><ul><li><p>Decision and owner.</p></li></ul><h2>Action items</h2><ul data-type='taskList'><li data-type='taskItem' data-checked='false'><label><input type='checkbox'><span></span></label><div><p>Follow up with stakeholder.</p></div></li></ul><h2>Next steps</h2><p>What happens after this meeting?</p>"
+  },
+  {
+    id: "readme",
+    title: "README file",
+    description: "A strong open-source README with installation, usage, API, contribution, and license sections.",
+    category: "developer",
+    useCase: "Open source",
+    difficulty: "Intermediate",
+    estimatedMinutes: 35,
+    icon: "BookOpen",
+    tags: ["readme", "oss", "github"],
+    content: "<h1>Project name</h1><p>A concise description of what this project does and why it exists.</p><h2>Features</h2><ul><li><p>Feature one</p></li><li><p>Feature two</p></li></ul><h2>Installation</h2><pre><code>npm install project-name</code></pre><h2>Usage</h2><pre><code>import { Example } from 'project-name';</code></pre><h2>API</h2><p>Document the main functions and props.</p><h2>Examples</h2><p>Link to demos or paste practical snippets.</p><h2>Contributing</h2><p>Explain local setup and pull request guidelines.</p><h2>License</h2><p>MIT</p>"
+  },
+  {
+    id: "weekly-update",
+    title: "Weekly update",
+    description: "A crisp status update for teams, leadership, and client reporting.",
+    category: "team",
+    useCase: "Async updates",
+    difficulty: "Beginner",
+    estimatedMinutes: 25,
+    icon: "TrendingUp",
+    tags: ["weekly", "status", "team"],
+    content: "<h1>Weekly update</h1><h2>Highlights</h2><ul><li><p>What moved forward this week.</p></li></ul><h2>Metrics</h2><table><tbody><tr><th>Metric</th><th>Current</th><th>Change</th></tr><tr><td>Activation</td><td>42%</td><td>+4%</td></tr></tbody></table><h2>Risks</h2><aside data-type='callout' data-kind='warning'><p>Call out blockers early.</p></aside><h2>Next week</h2><ul><li><p>Priority one</p></li></ul>"
+  },
+  {
+    id: "case-study",
+    title: "Customer case study",
+    description: "A marketing story structure for problem, solution, implementation, and measurable results.",
+    category: "marketing",
+    useCase: "Customer proof",
+    difficulty: "Intermediate",
+    estimatedMinutes: 50,
+    icon: "BadgeCheck",
+    tags: ["case study", "marketing", "sales"],
+    content: "<h1>Customer story</h1><p><em>How Company X achieved a measurable outcome with your product.</em></p><h2>Customer profile</h2><p>Who they are, team size, industry, and context.</p><h2>The challenge</h2><p>Describe the before state.</p><h2>The solution</h2><p>Explain the workflow and why it fit.</p><h2>Implementation</h2><p>Timeline, adoption, and support.</p><h2>Results</h2><ul><li><p>Reduced time by 32%.</p></li><li><p>Improved conversion by 18%.</p></li></ul><h2>Quote</h2><blockquote><p>Use a specific customer quote here.</p></blockquote>"
+  },
+  {
+    id: "study-notes",
+    title: "Study notes",
+    description: "A focused learning template with summary, key concepts, examples, and review prompts.",
+    category: "education",
+    useCase: "Learning",
+    difficulty: "Beginner",
+    estimatedMinutes: 30,
+    icon: "GraduationCap",
+    tags: ["study", "learning", "notes"],
+    content: "<h1>Study notes</h1><h2>Topic summary</h2><p>Explain the concept in your own words.</p><h2>Key concepts</h2><ul><li><p>Concept and definition.</p></li></ul><h2>Examples</h2><p>Work through a practical example.</p><h2>Questions</h2><ul><li><p>What do I still not understand?</p></li></ul><h2>Review checklist</h2><ul data-type='taskList'><li data-type='taskItem' data-checked='false'><label><input type='checkbox'><span></span></label><div><p>Explain the topic without notes.</p></div></li></ul>"
+  }
+];
+
+// src/package/templates/templateRegistry.ts
+function getTemplates(category) {
+  return category ? defaultTemplates.filter((template) => template.category === category) : defaultTemplates;
+}
+function findTemplate(id, templates = defaultTemplates) {
+  return templates.find((template) => template.id === id);
+}
+function searchTemplates(query, templates = defaultTemplates) {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return templates;
+  return templates.filter((template) => `${template.title} ${template.description} ${template.tags.join(" ")} ${template.category}`.toLowerCase().includes(normalized));
+}
+
+// src/package/utils/templateUtils.ts
+function insertTemplate(editor, template) {
+  if (!editor) return false;
+  return editor.chain().focus().setContent(template.content).run();
+}
+function templateToPreview(template) {
+  return template.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+}
 export {
   CalloutExtension,
+  CommandPalette,
   NovaTextEditor,
   ResizableImageExtension,
   copyEditorOutput,
   createEditorExtensions,
+  defaultTemplates,
   downloadEditorOutput,
   exportToHTML,
   exportToJSON,
   exportToMarkdown,
   exportToText,
+  findTemplate,
+  getCommandRegistry,
+  getTemplates,
   htmlToMarkdown,
-  isValidUrl
+  insertTemplate,
+  isValidUrl,
+  resolveThemeTokens,
+  searchTemplates,
+  templateToPreview,
+  themeTokenMap
 };
 //# sourceMappingURL=index.js.map

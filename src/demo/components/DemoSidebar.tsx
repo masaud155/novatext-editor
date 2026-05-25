@@ -1,12 +1,13 @@
-import { BookOpen, FileText, Keyboard, Layers, Palette, Wand2 } from "lucide-react";
+import { BookOpen, FileText, Keyboard, Layers, Palette, Sparkles, Wand2 } from "lucide-react";
 import { clsx } from "clsx";
 
 const items = [
   { label: "Playground", page: "editor", Icon: FileText },
-  { label: "Toolbar modes", page: "editor", Icon: Layers },
-  { label: "Themes", page: "editor", Icon: Palette },
-  { label: "Slash commands", page: "editor", Icon: Wand2 },
-  { label: "Accessibility", page: "dashboard", Icon: Keyboard },
+  { label: "Templates", page: "templates", Icon: Sparkles },
+  { label: "Examples", page: "examples", Icon: Layers },
+  { label: "Features", page: "features", Icon: Wand2 },
+  { label: "Themes", page: "themes", Icon: Palette },
+  { label: "Accessibility", page: "accessibility", Icon: Keyboard },
   { label: "Package docs", page: "docs", Icon: BookOpen }
 ] as const;
 

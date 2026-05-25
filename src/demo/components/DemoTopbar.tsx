@@ -14,7 +14,7 @@ export function DemoTopbar({ page, setPage }: { page: string; setPage: (page: st
         </div>
       </div>
       <nav className="hidden items-center gap-2 md:flex">
-        {["editor", "dashboard", "docs"].map((item) => (
+        {["editor", "templates", "examples", "features", "docs"].map((item) => (
           <Button key={item} className={page === item ? "border-cyan-700 text-cyan-800" : ""} onClick={() => setPage(item)}>
             {item}
           </Button>

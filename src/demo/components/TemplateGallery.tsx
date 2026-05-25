@@ -1,14 +1,16 @@
-import { templates } from "../data/templates";
+import { defaultTemplates } from "../../package";
 import { Card } from "../../components/ui/card";
 
-export function TemplateGallery({ onUse }: { onUse: (content: string) => void }) {
+export function TemplateGallery({ onUse, compact = false }: { onUse: (content: string) => void; compact?: boolean }) {
+  const templates = compact ? defaultTemplates.slice(0, 4) : defaultTemplates;
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="template-mini-grid">
       {templates.map((template) => (
-        <Card key={template.title} className="p-4">
-          <h3 className="text-sm font-semibold">{template.title}</h3>
-          <p className="mt-2 text-sm text-slate-600">A clean starter document for common editor workflows.</p>
-          <button className="mt-4 rounded-md bg-slate-900 px-3 py-2 text-sm text-white" onClick={() => onUse(template.body)}>
+        <Card key={template.title} className="template-mini-card">
+          <span>{template.category}</span>
+          <h3>{template.title}</h3>
+          <p>{template.description}</p>
+          <button onClick={() => onUse(template.content)}>
             Use template
           </button>
         </Card>
